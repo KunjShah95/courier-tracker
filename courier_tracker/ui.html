@@ -1,0 +1,308 @@
+﻿<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Courier Tracker — Track &amp; Monitor All Shipments</title>
+<style>
+:root{--bg:#eef1f5;--card:#fff;--ink:#17202a;--mut:#667085;--line:#dde3ea;--acc:#0b6e4f;--acc2:#175cd3;--warn:#b54708;--bad:#b42318;--navy:#101828;--radius:14px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:15px/1.5 system-ui,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink)}
+a{color:var(--acc2);text-decoration:none}a:hover{text-decoration:underline}
+button{font:inherit}
+.topbar{background:var(--navy);color:#fff;position:sticky;top:0;z-index:20;box-shadow:0 2px 12px rgba(16,24,40,.25)}
+.topbar-in{max-width:1180px;margin:auto;display:flex;align-items:center;gap:16px;padding:12px 18px;flex-wrap:wrap}
+.logo{font-size:19px;font-weight:800;letter-spacing:.2px}.logo span{color:#32d583}
+.topbar nav{display:flex;gap:6px;margin-left:8px}
+.topbar nav a{color:#d0d5dd;padding:7px 12px;border-radius:8px;font-size:14px}
+.topbar nav a:hover{background:#1d2939;text-decoration:none;color:#fff}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dot{width:9px;height:9px;border-radius:50%;background:#32d583;display:inline-block}
+.dot.bad{background:#f04438}
+.health{font-size:12px;color:#98a2b3}
+.btn{padding:9px 16px;border:0;border-radius:9px;background:var(--acc);color:#fff;font-weight:650;cursor:pointer;font-size:14px}
+.btn:hover{filter:brightness(1.08)}.btn:disabled{opacity:.55;cursor:wait}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.dark{background:#1d2939;color:#fff;border:1px solid #344054}
+.btn.sm{padding:5px 10px;font-size:12.5px;border-radius:7px}
+.btn.danger{background:#fff;color:var(--bad);border:1px solid #fecdca}
+main{max-width:1180px;margin:20px auto 60px;padding:0 16px}
+h2{font-size:17px;margin:26px 0 10px}h2 .mut{font-weight:400}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:14px;box-shadow:0 1px 3px rgba(16,24,40,.05)}
+.mut{color:var(--mut)}.small{font-size:12.5px}.err{color:var(--bad)}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:6px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;cursor:pointer;transition:.15s}
+.kpi:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(16,24,40,.10)}
+.kpi.active{outline:2px solid var(--acc2)}
+.kpi .n{font-size:28px;font-weight:800;line-height:1.1}
+.kpi .l{font-size:12.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;font-weight:650}
+.kpi .bar{height:6px;background:#eaecf0;border-radius:99px;margin-top:9px;overflow:hidden}
+.kpi .bar i{display:block;height:100%;border-radius:99px}
+.courierbars{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px}
+.cb{min-width:150px;flex:1}.cb .row{display:flex;justify-content:space-between;font-size:12.5px}
+.cb .bar{height:6px;background:#eaecf0;border-radius:99px;overflow:hidden;margin-top:3px}
+.cb .bar i{display:block;height:100%;background:var(--acc2)}
+/* track form */
+.quickrow{display:flex;gap:10px;flex-wrap:wrap}
+textarea{width:100%;min-height:118px;border:1px solid var(--line);border-radius:10px;padding:11px;font:13px ui-monospace,Consolas,monospace;resize:vertical}
+input[type=text],input[type=search],select{padding:10px 12px;border:1px solid var(--line);border-radius:9px;font:inherit;background:#fff}
+input[type=text]:focus,textarea:focus,select:focus{outline:2px solid #84caff;border-color:transparent}
+#quickAwb{flex:1;min-width:200px;font-family:ui-monospace,Consolas,monospace;letter-spacing:.5px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.hint{font-size:12.5px;color:var(--mut)}
+/* pills */
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#eef2f6;white-space:nowrap}
+.pill.delivered{background:#dcfae6;color:#067647}.pill.out_for_delivery{background:#fef0c7;color:#b54708}
+.pill.in_transit{background:#e0eaff;color:#175cd3}.pill.booked{background:#e0eaff;color:#175cd3}
+.pill.exception{background:#fee4e2;color:#b42318}.pill.not_found,.pill.error{background:#fee4e2;color:#b42318}
+.pill.captcha_required{background:#fef0c7;color:#b54708}.pill.unknown{background:#eef2f6;color:#475467}
+/* shipment cards */
+.ship-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ship-head .awb{font:700 17px ui-monospace,Consolas,monospace;letter-spacing:.4px}
+.route{font-size:13.5px;margin:8px 0 2px}
+.timeline{border-left:3px solid var(--line);margin:12px 0 4px 8px;padding-left:18px}
+.timeline .ev{position:relative;margin-bottom:12px}
+.timeline .ev::before{content:"";position:absolute;left:-27px;top:5px;width:11px;height:11px;border-radius:50%;background:var(--acc2);border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.timeline .ev.bad::before{background:var(--bad)}.timeline .ev.good::before{background:var(--acc)}
+.timeline b{font-size:13.5px}.timeline .when{font-size:12.5px;color:var(--mut)}
+details{margin-top:8px}summary{cursor:pointer;color:var(--acc2);font-size:13.5px;font-weight:600}
+/* monitor board */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.chip{padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:13px;font-weight:600}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.board-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.board-tools input[type=search]{flex:1;min-width:180px}
+table.board{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}
+table.board th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--mut);padding:9px 8px;border-bottom:2px solid var(--line);white-space:nowrap}
+table.board td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.board tr.row:hover{background:#f8fafc}table.board tr.row{cursor:pointer}
+.mono{font-family:ui-monospace,Consolas,monospace;font-weight:650}
+.actions{display:flex;gap:6px;flex-wrap:wrap;white-space:nowrap}
+.empty{text-align:center;color:var(--mut);padding:34px 10px}
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(16,24,40,.55);display:none;align-items:flex-start;justify-content:center;z-index:50;overflow:auto;padding:22px 12px}
+.overlay.open{display:flex}
+.modal{background:#fff;border-radius:16px;max-width:640px;width:100%;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.modal h3{margin:0 0 4px;font-size:18px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:14px 0}
+.kv div{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+.kv .k{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--mut);font-weight:700}
+.kv .v{font-weight:650;font-size:13.5px;word-break:break-word}
+#captchaImg{border:1px solid var(--line);border-radius:10px;background:#777;display:block;margin:12px 0;max-width:100%}
+.x{float:right;background:none;border:0;font-size:20px;cursor:pointer;color:var(--mut)}
+/* toasts */
+#toasts{position:fixed;right:16px;bottom:16px;z-index:60;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--navy);color:#fff;padding:12px 16px;border-radius:11px;font-size:13.5px;box-shadow:0 10px 24px rgba(0,0,0,.25);max-width:380px}
+.toast.good{background:#067647}.toast.bad{background:#b42318}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px}
+@keyframes sp{to{transform:rotate(360deg)}}
+footer{color:var(--mut);font-size:12.5px;text-align:center;padding:10px}
+@media(max-width:720px){.topbar nav{display:none}table.board th:nth-child(5),table.board td:nth-child(5){display:none}}
+</style></head><body>
+<header class="topbar"><div class="topbar-in">
+<div class="logo">📦 Courier<span>Tracker</span></div>
+<nav><a href="#track">Track</a><a href="#results-sec">Results</a><a href="#monitor">Monitor</a></nav>
+<div class="top-right">
+<span class="health"><span class="dot" id="healthDot"></span> <span id="healthTxt">connecting…</span></span>
+<button class="btn dark sm" id="refreshBtnTop">↻ Refresh active</button>
+<a href="/api/export.csv"><button class="btn dark sm" type="button">⬇ CSV</button></a>
+</div></div></header>
+<main>
+<section class="stats" id="statsRow"></section>
+<div class="card" id="courierCard"><b>Shipments by courier</b><div class="courierbars" id="courierBars"></div><div class="hint" id="statsMeta"></div></div>
+
+<h2 id="track">Track a shipment</h2>
+<section class="card">
+<div class="quickrow">
+<input type="text" id="quickAwb" placeholder="Enter AWB / docket number…" autocomplete="off">
+<select id="courierSel"><option value="">Auto-detect courier</option></select>
+<button class="btn" id="quickBtn">Track</button>
+</div>
+<div class="row" style="margin-top:16px"><b style="font-size:14px">…or paste many at once (WhatsApp messages work)</b></div>
+<textarea id="batchText" placeholder="Bluedart- 90749918803&#10;DTDC - 3010994372&#10;AWB: 26035200382777&#10;222901421 -&gt; Merchant courier"></textarea>
+<div class="row">
+<button class="btn" id="batchBtn">Track all</button>
+<button class="btn ghost" id="sampleBtn">Load sample message</button>
+<button class="btn ghost" id="clearBtn">Clear</button>
+<span class="hint">Auto-detect tries couriers matching the AWB shape; Blue Dart &amp; DTDC need a captcha (you'll be prompted).</span>
+</div><div id="formMsg" class="err small" style="margin-top:8px"></div>
+</section>
+<h2 id="results-sec">Latest results</h2>
+<section id="results"><div class="card empty">Nothing tracked yet this session — enter an AWB above.</div></section>
+
+<h2 id="monitor">Monitor board <span class="mut small">— everything tracked, auto-saved. Click a row for full timeline.</span></h2>
+<section class="card">
+<div class="board-tools">
+<input type="search" id="searchBox" placeholder="🔎 Search AWB, name, courier, place…">
+<select id="courierFilter"><option value="all">All couriers</option></select>
+<button class="btn ghost sm" id="refreshBtn2">↻ Refresh in-transit</button>
+<a href="/api/export.csv"><button class="btn ghost sm" type="button">⬇ CSV export</button></a>
+<span class="hint" id="boardCount"></span>
+</div>
+<div class="chips" id="chips"></div>
+<div style="overflow-x:auto"><table class="board"><thead><tr>
+<th>AWB</th><th>Label / Consignee</th><th>Courier</th><th>Status</th><th>Route</th><th>Updated</th><th>Actions</th>
+</tr></thead><tbody id="boardBody"><tr><td colspan="7" class="empty">Loading shipments…</td></tr></tbody></table></div>
+</section>
+<footer>Courier Tracker · Blue Dart · DTDC · Shree Maruti · Merchants · Shree Anjani · Shree Tirupati · SkyKing · data refreshes from official courier sources</footer>
+</main>
+
+<div class="overlay" id="detailModal"><div class="modal">
+<button class="x" data-close="detailModal">✕</button>
+<div id="detailBody">Loading…</div>
+</div></div>
+
+<div class="overlay" id="captchaModal"><div class="modal" style="max-width:430px">
+<button class="x" data-close="captchaModal">✕</button>
+<h3 id="capTitle">Enter captcha</h3><p class="small mut">This courier requires a captcha. Type exactly what you see:</p>
+<img id="captchaImg" alt="captcha"><input type="text" id="captchaText" placeholder="captcha text" autocomplete="off" style="width:100%">
+<div class="row"><button class="btn" id="capGo">Track with captcha</button>
+<button class="btn ghost" id="capReload">New captcha</button></div>
+<div id="capMsg" class="err small" style="margin-top:8px"></div>
+</div></div>
+<div id="toasts"></div>
+<script>
+const $=s=>document.querySelector(s);
+const CATS=[["all","All"],["delivered","Delivered"],["in_transit","In transit"],["out_for_delivery","Out for delivery"],["booked","Booked"],["exception","Exception"],["not_found","Not found"],["captcha_required","Captcha needed"],["error","Error"]];
+const CAT_LABEL=Object.fromEntries(CATS);
+let health={}, shipments=[], filterCat="all", pendingCap=null, lastResults=[];
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function toast(msg,kind=""){const t=document.createElement("div");t.className="toast "+kind;t.textContent=msg;$("#toasts").appendChild(t);setTimeout(()=>t.remove(),4500)}
+function pill(r){return `<span class="pill ${esc(r.status_category||"unknown")}">${esc(r.status||r.status_category||"—")}</span>`}
+function evClass(e){const s=(e.status||"").toLowerCase();if(s.includes("deliver")&&!s.includes("out"))return"good";if(s.includes("exception")||s.includes("hold")||s.includes("undeliver"))return"bad";return""}
+function timelineHTML(r){const ev=(r.events||[]).map(e=>`<div class="ev ${evClass(e)}"><b>${esc(e.status||"Update")}</b> <span class="when">${esc(e.time)}${e.location?" · "+esc(e.location):""}</span>${e.detail?`<div class="small mut">${esc(e.detail)}</div>`:""}</div>`).join("");return ev?`<div class="timeline">${ev}</div>`:'<div class="small mut" style="margin-top:8px">No scans returned by courier.</div>'}
+function shipCard(r){return `<section class="card">
+<div class="ship-head"><span class="awb">${esc(r.awb)}</span><span class="pill">${esc(r.courier_label||r.courier)}</span>${pill(r)}${r.label?`<span class="mut">${esc(r.label)}</span>`:""}<span style="flex:1"></span>
+<button class="btn ghost sm" data-act="refresh" data-awb="${esc(r.awb)}" data-courier="${esc(r.courier)}">↻ Refresh</button>
+<button class="btn ghost sm" data-act="view" data-awb="${esc(r.awb)}" data-courier="${esc(r.courier)}">Details</button>
+<a class="btn ghost sm" href="${esc(r.official_url||"#")}" target="_blank" rel="noopener">Official ↗</a></div>
+${r.error?`<div class="err small">${esc(r.error)}</div>`:""}
+${(r.origin||r.destination)?`<div class="route"><b>Route:</b> ${esc(r.origin||"—")} → ${esc(r.destination||"—")}${r.booked_at?` · <span class="mut">Booked ${esc(r.booked_at)}</span>`:""}${r.delivered_at?` · <span class="mut">Delivered ${esc(r.delivered_at)}</span>`:""}</div>`:""}
+${r.shipper||r.consignee?`<div class="small mut">Shipper: ${esc(r.shipper||"—")} · Consignee: ${esc(r.consignee||"—")}</div>`:""}
+<details open><summary>${(r.events||[]).length} scan(s)</summary>${timelineHTML(r)}</details>
+${r.pod_url?`<div class="small" style="margin-top:6px"><a href="${esc(r.pod_url)}" target="_blank" rel="noopener">POD image ↗</a></div>`:""}
+<div class="small mut" style="margin-top:6px">Fetched ${esc(r.fetched_at||"")}</div></section>`}
+function renderResults(list){lastResults=list;$("#results").innerHTML=list.length?list.map(shipCard).join(""):'<div class="card empty">Nothing tracked yet this session — enter an AWB above.</div>';bindActions($("#results"))}
+async function apiPost(path,body){const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body||{})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.detail||("HTTP "+r.status));return d}
+/* ---------- stats + board ---------- */
+async function loadStats(){try{const s=await (await fetch("/api/stats")).json();
+ const colors={delivered:"#12b76a",in_transit:"#2e90fa",out_for_delivery:"#f79009",booked:"#2e90fa",exception:"#f04438",not_found:"#f04438",captcha_required:"#f79009",error:"#f04438",unknown:"#98a2b3"};
+ const order=["total","delivered","in_transit","out_for_delivery","booked","exception","not_found"];
+ $("#statsRow").innerHTML=order.map(k=>{const n=k==="total"?s.total:(s.by_category[k]||0);const pct=s.total?Math.round(n/s.total*100):0;
+  const label=k==="total"?"Total tracked":CAT_LABEL[k]||k;
+  return `<div class="kpi ${filterCat===k?"active":""}" data-cat="${k}"><div class="n">${n}</div><div class="l">${label}</div><div class="bar"><i style="width:${pct}%;background:${colors[k]||"#98a2b3"}"></i></div></div>`}).join("");
+ document.querySelectorAll(".kpi").forEach(el=>el.onclick=()=>{filterCat=el.dataset.cat;renderChips();loadStats();renderBoard()});
+ const max=Math.max(1,...Object.values(s.by_courier||{}));
+ $("#courierBars").innerHTML=Object.entries(s.by_courier||{}).map(([c,n])=>{const lab=(health.couriers||{})[c]?.label||c;return `<div class="cb"><div class="row"><span>${esc(lab)}</span><b>${n}</b></div><div class="bar"><i style="width:${Math.round(n/max*100)}%"></i></div></div>`}).join("")||'<span class="mut small">No shipments yet.</span>';
+ $("#statsMeta").textContent="Updated "+new Date(s.generated_at).toLocaleString();
+}catch(e){}}
+function renderChips(){$("#chips").innerHTML=CATS.map(([k,l])=>`<button class="chip ${filterCat===k?"on":""}" data-cat="${k}">${l}</button>`).join("");
+ document.querySelectorAll("#chips .chip").forEach(el=>el.onclick=()=>{filterCat=el.dataset.cat;renderChips();renderBoard();loadStats()})}
+function fmtTime(iso){if(!iso)return"—";const d=new Date(iso);return isNaN(d)?iso:d.toLocaleString([],{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})}
+function filtered(){const q=($("#searchBox").value||"").toLowerCase(),cf=$("#courierFilter").value;
+ return shipments.filter(r=>{(filterCat!=="all"&&filterCat!=="total"&&r.status_category!==filterCat)&&0;return true})
+ .filter(r=>(filterCat==="all"||filterCat==="total"||r.status_category===filterCat)&&(cf==="all"||r.courier===cf)&&(!q||[r.awb,r.label,r.courier_label,r.origin,r.destination,r.consignee,r.shipper,r.status].join(" ").toLowerCase().includes(q)))}
+function renderBoard(){const rows=filtered();
+ $("#boardCount").textContent=`${rows.length} of ${shipments.length} shipments`;
+ $("#boardBody").innerHTML=rows.length?rows.map(r=>`<tr class="row" data-awb="${esc(r.awb)}" data-courier="${esc(r.courier)}">
+ <td class="mono">${esc(r.awb)}</td><td>${esc(r.label||r.consignee||"—")}${r.label&&r.consignee?`<div class="small mut">${esc(r.consignee)}</div>`:""}</td>
+ <td>${esc(r.courier_label||r.courier)}</td><td>${pill(r)}</td>
+ <td class="small">${esc(r.origin||"—")} → ${esc(r.destination||"—")}</td><td class="small mut">${fmtTime(r.fetched_at)}</td>
+ <td><div class="actions"><button class="btn ghost sm" data-act="view" data-awb="${esc(r.awb)}" data-courier="${esc(r.courier)}">View</button>
+ <button class="btn ghost sm" data-act="refresh" data-awb="${esc(r.awb)}" data-courier="${esc(r.courier)}">↻</button>
+ <a class="btn ghost sm" href="${esc(r.official_url||"#")}" target="_blank" rel="noopener">↗</a>
+ <button class="btn danger sm" data-act="delete" data-awb="${esc(r.awb)}" data-courier="${esc(r.courier)}">✕</button></div></td></tr>`).join("")
+ :'<tr><td colspan="7" class="empty">No shipments match. Track something above to populate the board.</td></tr>';
+ bindActions($("#boardBody"));
+ document.querySelectorAll("#boardBody tr.row").forEach(tr=>{tr.onclick=e=>{if(e.target.closest("button,a"))return;openDetail(tr.dataset.awb,tr.dataset.courier)}})}
+async function loadShipments(){try{const d=await (await fetch("/api/shipments?limit=1000")).json();shipments=d.shipments||[];renderBoard();loadStats()}catch(e){$("#boardBody").innerHTML='<tr><td colspan="7" class="empty">Could not load shipments.</td></tr>'}}
+function findShip(awb,courier){return shipments.find(r=>r.awb===awb&&(!courier||r.courier===courier))||lastResults.find(r=>r.awb===awb)}
+function openDetail(awb,courier){const r=findShip(awb,courier);if(!r){toast("Open the shipment from Results after tracking it.","bad");return}
+ $("#detailBody").innerHTML=`<div class="ship-head"><span class="awb mono">${esc(r.awb)}</span><span class="pill">${esc(r.courier_label||r.courier)}</span>${pill(r)}</div>
+ <h3 style="margin-top:10px">${esc(r.status||"Shipment detail")}</h3>
+ <div class="kv"><div><div class="k">Origin</div><div class="v">${esc(r.origin||"—")}</div></div>
+ <div><div class="k">Destination</div><div class="v">${esc(r.destination||"—")}</div></div>
+ <div><div class="k">Booked</div><div class="v">${esc(r.booked_at||"—")}</div></div>
+ <div><div class="k">Delivered</div><div class="v">${esc(r.delivered_at||"—")}</div></div>
+ <div><div class="k">Shipper</div><div class="v">${esc(r.shipper||"—")}</div></div>
+ <div><div class="k">Consignee</div><div class="v">${esc(r.consignee||"—")}</div></div>
+ <div><div class="k">Label</div><div class="v">${esc(r.label||"—")}</div></div>
+ <div><div class="k">Last fetched</div><div class="v">${esc(r.fetched_at||"—")}</div></div></div>
+ ${r.error?`<div class="err small">${esc(r.error)}</div>`:""}
+ <b>Scan timeline</b>${timelineHTML(r)}
+ <div class="row"><button class="btn sm" data-act="refresh" data-awb="${esc(r.awb)}" data-courier="${esc(r.courier)}">↻ Refresh now</button>
+ <a class="btn ghost sm" href="${esc(r.official_url||"#")}" target="_blank" rel="noopener">Official tracking ↗</a>
+ ${r.pod_url?`<a class="btn ghost sm" href="${esc(r.pod_url)}" target="_blank" rel="noopener">POD ↗</a>`:""}</div>`;
+ $("#detailModal").classList.add("open");bindActions($("#detailBody"))}
+function bindActions(root){root.querySelectorAll("[data-act]").forEach(b=>{b.onclick=async e=>{e.stopPropagation();const{act,awb,courier}=b.dataset;
+ if(act==="view")openDetail(awb,courier);
+ else if(act==="delete"){if(!confirm(`Remove ${awb} from the monitor board?`))return;await fetch(`/api/shipments/${encodeURIComponent(awb)}?courier=${encodeURIComponent(courier||"")}`,{method:"DELETE"});toast(`${awb} removed`);loadShipments()}
+ else if(act==="refresh"){b.disabled=true;b.innerHTML='<span class="spin"></span>';
+  try{const r=await apiPost("/api/track",{awb,courier:courier||null,force:true});
+   if(r.status_category==="captcha_required"){startCaptcha({awb:r.awb,courier:r.courier});return}
+   toast(`${awb}: ${r.status||r.status_category}`,"good");
+   const i=lastResults.findIndex(x=>x.awb===awb);if(i>=0){lastResults[i]=r;renderResults(lastResults)}
+   if($("#detailModal").classList.contains("open"))openDetail(awb,courier);
+   await loadShipments();
+  }catch(err){toast("Refresh failed: "+err.message,"bad")}finally{b.disabled=false;b.textContent="↻ Refresh"}}}})}
+/* ---------- captcha ---------- */
+async function startCaptcha(p){pendingCap=p;$("#captchaModal").classList.add("open");$("#capMsg").textContent="";$("#captchaText").value="";
+ $("#capTitle").textContent=`Captcha for ${p.awb} (${(health.couriers||{})[p.courier]?.label||p.courier})`;
+ try{const r=await apiPost("/api/captcha/"+p.courier);
+  $("#captchaImg").src="data:"+r.image_mime+";base64,"+r.image_base64;
+  if(r.ocr_text){$("#captchaText").value=r.ocr_text;$("#capMsg").textContent="OCR guess pre-filled — check it matches the image."}
+  pendingCap.captcha_id=r.captcha_id}catch(e){$("#capMsg").textContent="Could not fetch captcha: "+e.message}}
+$("#capReload").onclick=()=>pendingCap&&startCaptcha(pendingCap);
+$("#capGo").onclick=async()=>{if(!pendingCap)return;const btn=$("#capGo");btn.disabled=true;
+ try{const r=await apiPost("/api/track",{awb:pendingCap.awb,courier:pendingCap.courier,captcha_id:pendingCap.captcha_id,captcha_text:$("#captchaText").value.trim(),force:true});
+  if(r.status_category==="captcha_required"){$("#capMsg").textContent="Wrong or expired captcha — here's a fresh one.";startCaptcha(pendingCap);return}
+  $("#captchaModal").classList.remove("open");
+  const i=lastResults.findIndex(x=>x.awb===r.awb&&x.courier===r.courier);if(i>=0)lastResults[i]=r;else lastResults.unshift(r);
+  renderResults(lastResults);toast(`${r.awb}: ${r.status||r.status_category} (${r.courier_label||r.courier})`,"good");loadShipments();pendingCap=null;
+ }catch(e){$("#capMsg").textContent=e.message}finally{btn.disabled=false}};
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$("#"+b.dataset.close).classList.remove("open"));
+document.querySelectorAll(".overlay").forEach(o=>o.addEventListener("click",e=>{if(e.target===o)o.classList.remove("open")}));
+/* ---------- tracking ---------- */
+function busy(btn,on,label){btn.disabled=on;btn.innerHTML=on?'<span class="spin"></span> Tracking…':label}
+function maybeCaptcha(list){const cap=list.find(r=>r.status_category==="captcha_required");if(cap)startCaptcha({awb:cap.awb,courier:cap.courier})}
+$("#quickBtn").onclick=async()=>{const awb=$("#quickAwb").value.trim(),courier=$("#courierSel").value||null;if(!awb){$("#formMsg").textContent="Enter an AWB first.";return}
+ const btn=$("#quickBtn");busy(btn,true,"Track");$("#formMsg").textContent="";
+ try{const r=await apiPost("/api/track",{awb,courier});renderResults([r]);maybeCaptcha([r]);loadShipments();
+  document.getElementById("results-sec").scrollIntoView({behavior:"smooth"})}
+ catch(e){$("#formMsg").textContent=e.message}finally{busy(btn,false,"Track")}};
+$("#quickAwb").addEventListener("keydown",e=>{if(e.key==="Enter")$("#quickBtn").click()});
+$("#batchBtn").onclick=async()=>{const text=$("#batchText").value.trim();if(!text){$("#formMsg").textContent="Paste at least one AWB / message.";return}
+ const btn=$("#batchBtn");busy(btn,true,"Track all");$("#formMsg").textContent="";
+ try{const d=await apiPost("/api/batch",{text});renderResults(d.results||[]);maybeCaptcha(d.results||[]);loadShipments();
+  const cap=(d.results||[]).filter(r=>r.status_category==="captcha_required").length;
+  toast(`Tracked ${(d.results||[]).length} shipment(s)`+(cap?` — ${cap} need(s) a captcha`:""),"good");
+  document.getElementById("results-sec").scrollIntoView({behavior:"smooth"})}
+ catch(e){$("#formMsg").textContent=e.message}finally{busy(btn,false,"Track all")}};
+const SAMPLE=`[14:25, 10/12/2026] Smit Shah: Bluedart- 9074998
+Ganga fashion
+[14:25, 10/12/2026] Smit Shah: Dtdt- 124418355
+Ruchika mallika
+[14:25, 10/12/2026] Smit Shah: Bluedart- 90749918803
+Dtdc - 3010994372 Shipping partner: Shree Maruti
+AWB: 26035200382777
+http://skyking.co/track 222901421 -> Merchant courier`;
+$("#sampleBtn").onclick=()=>{$("#batchText").value=SAMPLE};
+$("#clearBtn").onclick=()=>{$("#batchText").value="";$("#quickAwb").value="";$("#formMsg").textContent="";renderResults([])};
+/* ---------- monitor actions ---------- */
+async function doRefreshActive(btn){const old=btn.innerHTML;btn.disabled=true;btn.innerHTML='<span class="spin"></span> Refreshing…';
+ try{const r=await apiPost("/api/refresh-active");
+  toast(r.changed.length?`Refreshed ${r.checked} — ${r.changed.length} changed: `+r.changed.map(c=>`${c.awb} → ${c.to_status}`).join("; "):`Refreshed ${r.checked} in-transit shipment(s), no changes`,r.changed.length?"good":"");
+  await loadShipments()}catch(e){toast("Refresh failed: "+e.message,"bad")}finally{btn.disabled=false;btn.innerHTML=old}}
+$("#refreshBtnTop").onclick=e=>doRefreshActive(e.currentTarget);
+$("#refreshBtn2").onclick=e=>doRefreshActive(e.currentTarget);
+$("#searchBox").addEventListener("input",renderBoard);
+$("#courierFilter").addEventListener("change",renderBoard);
+/* ---------- init ---------- */
+(async()=>{
+ try{const h=await (await fetch("/api/health")).json();health=h;
+  $("#healthDot").className="dot";$("#healthTxt").textContent="API online · "+Object.keys(h.couriers||{}).length+" couriers";
+  const fill=sel=>{for(const[k,v]of Object.entries(h.couriers||{})){const o=document.createElement("option");o.value=k;o.textContent=v.label+(v.captcha?" (captcha)":"");sel.appendChild(o)}};
+  fill($("#courierSel"));fill($("#courierFilter"));
+ }catch(e){$("#healthDot").className="dot bad";$("#healthTxt").textContent="API offline"}
+ renderChips();await loadShipments();
+ setInterval(()=>{if(!document.hidden)loadShipments()},60000);
+})();
+</script></body></html>

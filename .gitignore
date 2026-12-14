@@ -1,0 +1,14 @@
+﻿courier_tracker.db
+captcha.png
+__pycache__/
+.env
+.pytest_cache/
+.benchmarks/
+server_*.txt
+ui_shot*.png
+shot_*
+verify_*
+patch_*
+debug_*
+probe*
+*_out.txt
