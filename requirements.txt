@@ -3,6 +3,7 @@ uvicorn>=0.29
 requests>=2.32
 beautifulsoup4>=4.12
 cryptography>=42
+curl-cffi>=0.7  # Blue Dart: Chrome TLS impersonation (their edge drops plain requests)
 pydantic>=2
 # optional captcha OCR assist (off unless COURIER_OCR=1):
 # easyocr

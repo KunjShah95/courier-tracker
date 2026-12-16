@@ -41,6 +41,19 @@ def _session():
     return s
 
 
+def _bd_session():
+    """Blue Dart's edge (F5) drops plain `requests` POSTs (RemoteDisconnected
+    on the tracking submit) while a real Chrome browser succeeds - verified
+    2026-12-16. Chrome TLS/header impersonation via curl_cffi fixes it;
+    falls back to plain requests if curl_cffi is unavailable."""
+    try:
+        from curl_cffi import requests as _creq
+
+        return _creq.Session(impersonate="chrome")
+    except Exception:
+        return _session()
+
+
 # ---------------------------------------------------------- captcha sessions
 _sessions: dict[str, dict] = {}
 
@@ -317,7 +330,7 @@ BD_NS = "_innertrackdartportlet_WAR_Track_Dartportlet_INSTANCE_locationportlet_"
 
 
 def start_bluedart_captcha() -> tuple[str, bytes]:
-    s = _session()
+    s = _bd_session()
     r = s.get("https://www.bluedart.com/tracking", timeout=TIMEOUT)
     html = r.text
     submit = re.search(r"var innerTrackdartsubmitURL\s*=\s*'([^']+)'", html)
