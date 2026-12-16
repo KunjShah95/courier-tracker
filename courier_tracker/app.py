@@ -15,9 +15,9 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 from . import __version__
-from .core import COURIERS
-from .service import track, track_batch, store, refresh_active
 from .captcha_providers import CAPTCHA_STARTERS, try_ocr
+from .core import COURIERS
+from .service import refresh_active, store, track, track_batch
 
 app = FastAPI(title="Courier Tracker", version=__version__)
 HERE = Path(__file__).parent

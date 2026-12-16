@@ -3,9 +3,9 @@ try-all fallback and captcha-required hand-off."""
 
 from __future__ import annotations
 
+from .captcha_providers import CAPTCHA_TRACKERS, PROVIDERS_CAPTCHA
 from .core import Shipment, Store, clean_awb, detect_couriers, parse_batch_text
 from .providers import PROVIDERS as UNLOCKED
-from .captcha_providers import PROVIDERS_CAPTCHA, CAPTCHA_TRACKERS
 
 ALL_PROVIDERS = {**UNLOCKED, **CAPTCHA_TRACKERS, **PROVIDERS_CAPTCHA}
 CAPTCHA_COURIERS = set(CAPTCHA_TRACKERS)

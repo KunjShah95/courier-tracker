@@ -10,8 +10,8 @@ import json
 import sys
 from pathlib import Path
 
-from .service import track, track_batch, refresh_active
 from .captcha_providers import CAPTCHA_STARTERS
+from .service import refresh_active, track, track_batch
 
 
 def main(argv=None):

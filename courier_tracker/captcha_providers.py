@@ -31,8 +31,8 @@ import time
 import requests
 from bs4 import BeautifulSoup
 
-from .core import Shipment, Event, clean_awb
-from .providers import UA, TIMEOUT, _not_found, _error
+from .core import Event, Shipment, clean_awb
+from .providers import TIMEOUT, UA, _error, _not_found
 
 
 def _session():
@@ -77,8 +77,9 @@ def try_ocr(png: bytes) -> str:
     if os.environ.get("COURIER_OCR") != "1":
         return ""
     try:
-        import easyocr  # type: ignore
         import io
+
+        import easyocr  # type: ignore
         from PIL import Image  # type: ignore
 
         img = Image.open(io.BytesIO(png)).convert("RGB")

@@ -19,7 +19,7 @@ import re
 
 import requests
 
-from .core import Shipment, Event, clean_awb
+from .core import Event, Shipment, clean_awb
 
 UA = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0 Safari/537.36"

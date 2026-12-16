@@ -7,8 +7,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from courier_tracker.core import parse_batch_text, detect_couriers, Shipment
 from courier_tracker import providers
+from courier_tracker.core import Shipment, detect_couriers, parse_batch_text
 
 SAMPLE = """[14:25, 10/12/2026] Smit Shah: Bluedart- 9074998
 Ganga fashion
